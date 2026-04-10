@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUTURE — Premier League</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00FF87;
+    --dark: #080C10;
+    --card: #0D1117;
+    --border: #1A2030;
+    --muted: #4A5568;
+    --white: #E8EDF5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,12,16,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    text-shadow: 0 0 30px rgba(0,255,135,0.4);
+  }
+
+  .logo span {
+    color: var(--white);
+    opacity: 0.5;
+  }
+
+  nav {
+    display: flex;
+    gap: 2rem;
+  }
+
+  nav a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+
+  nav a.active, nav a:hover { color: var(--green); }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,255,135,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid rgba(0,255,135,0.3);
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    letter-spacing: 0.05em;
+    line-height: 0.9;
+    color: var(--white);
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--green);
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .tab-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+
+  .tab-btn:hover:not(.active) { color: var(--white); }
+
+  /* MAIN CONTENT */
+  .content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .section-title span {
+    color: var(--green);
+  }
+
+  .count-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* MATCH CARDS */
+  .matches-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .match-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .match-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--green);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .match-card:hover {
+    border-color: rgba(0,255,135,0.25);
+    transform: translateX(3px);
+  }
+
+  .match-card:hover::before { opacity: 1; }
+
+  .match-card.upcoming::before {
+    background: #4A9EFF;
+  }
+
+  .match-card.upcoming:hover {
+    border-color: rgba(74,158,255,0.25);
+  }
+
+  .team {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .team.away { flex-direction: row-reverse; text-align: right; }
+
+  .team-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .team-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .team-short {
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* SCORE */
+  .score-box {
+    text-align: center;
+    min-width: 80px;
+  }
+
+  .score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .score-divider { color: var(--muted); margin: 0 4px; }
+
+  .match-status {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .status-final { color: var(--muted); }
+  .status-upcoming { color: #4A9EFF; }
+
+  /* WIN PROBABILITY */
+  .prob-bar {
+    display: flex;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+    gap: 1px;
+  }
+
+  .prob-home { background: var(--green); }
+  .prob-draw { background: #FFB340; }
+  .prob-away { background: #FF5757; }
+
+  .prob-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* MATCH TIME */
+  .match-time {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--muted);
+    text-align: right;
+    min-width: 100px;
+  }
+
+  .match-date {
+    font-weight: 600;
+    color: var(--white);
+    opacity: 0.8;
+  }
+
+  /* STANDINGS */
+  .standings-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .standings-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .standings-table th:not(:first-child):not(:nth-child(2)) { text-align: center; }
+
+  .standings-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(26,32,48,0.5);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--white);
+    transition: background 0.15s;
+  }
+
+  .standings-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .standings-table td:not(:first-child):not(:nth-child(2)) { text-align: center; color: var(--muted); }
+
+  .rank-num {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 0.8rem;
+    width: 30px;
+    display: inline-block;
+  }
+
+  .rank-1 .rank-num, .rank-2 .rank-num, .rank-3 .rank-num, .rank-4 .rank-num {
+    color: var(--green);
+  }
+
+  .pts-cell {
+    font-weight: 700 !important;
+    color: var(--white) !important;
+  }
+
+  .team-badge-sm {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+
+  /* TEAM COLORS */
+  .badge-ARS { background: #EF0107; color: white; }
+  .badge-MCI { background: #6CABDD; color: white; }
+  .badge-MUN { background: #DA291C; color: white; }
+  .badge-AVL { background: #670E36; color: white; }
+  .badge-LFC { background: #C8102E; color: white; }
+  .badge-CFC { background: #034694; color: white; }
+  .badge-BRE { background: #E30613; color: white; }
+  .badge-EVE { background: #003399; color: white; }
+  .badge-FUL { background: #CC0000; color: white; }
+  .badge-BRI { background: #0057B8; color: white; }
+  .badge-SUN { background: #EB172B; color: white; }
+  .badge-NEW { background: #241F20; color: white; border: 1px solid #333; }
+  .badge-BOU { background: #DA291C; color: white; }
+  .badge-CRY { background: #1B458F; color: white; }
+  .badge-LEE { background: #FFCD00; color: #1a1a1a; }
+  .badge-NFO { background: #DD0000; color: white; }
+  .badge-TOT { background: #132257; color: white; }
+  .badge-WHU { background: #7A263A; color: white; }
+  .badge-BUR { background: #6C1D45; color: white; }
+  .badge-WOL { background: #FDB913; color: #1a1a1a; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 3rem;
+  }
+
+  footer strong { color: var(--green); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 2.5rem 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">FUTURE<span>.</span></div>
+    <nav>
+      <a class="active" href="#">Хөлбөмбөг</a>
+      <a href="#">Сагсан бөмбөг</a>
+      <a href="#">Теннис</a>
+    </nav>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      Premier League
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">2025/26 Season</div>
+  <h1>Premier<em>League</em></h1>
+  <p class="hero-sub">Шилдэг 20 баг · Англи · Хамгийн том тэмцээн</p>
+</section>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('results')">Үр дүн</button>
+  <button class="tab-btn" onclick="switchTab('upcoming')">Удахгүй болох</button>
+  <button class="tab-btn" onclick="switchTab('standings')">Хүснэгт</button>
+</div>
+
+<main class="content">
+
+  <!-- RESULTS -->
+  <div class="tab-panel active" id="tab-results">
+    <div class="section-header">
+      <div class="section-title">Сүүлийн <span>Тоглолтууд</span></div>
+      <div class="count-badge">10 тоглолт</div>
+    </div>
+    <div class="matches-grid" id="results-grid"></div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div class="tab-panel" id="tab-upcoming">
+    <div class="section-header">
+      <div class="section-title">Удахгүй <span>Болох</span></div>
+      <div class="count-badge">10 тоглолт</div>
+    </div>
+    <div class="matches-grid" id="upcoming-grid"></div>
+  </div>
+
+  <!-- STANDINGS -->
+  <div class="tab-panel" id="tab-standings">
+    <div class="section-header">
+      <div class="section-title">Байрлалын <span>Хүснэгт</span></div>
+      <div class="count-badge">2025/26</div>
+    </div>
+    <table class="standings-table" id="standings-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Баг</th>
+          <th>Я</th>
+          <th>Х</th>
+          <th>Г</th>
+          <th>Оноо</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <strong>FUTURE</strong> — Спортын мэдээллийн платформ · 2026
+</footer>
+
+<script>
+const results = [
+  { home: "Liverpool FC", homeAbbr: "LFC", away: "Tottenham Hotspur", awayAbbr: "TOT", scoreH: 1, scoreA: 1, date: "Mar 16" },
+  { home: "Brentford FC", homeAbbr: "BRE", away: "Wolverhampton Wanderers", awayAbbr: "WOL", scoreH: 2, scoreA: 2, date: "Mar 17" },
+  { home: "AFC Bournemouth", homeAbbr: "BOU", away: "Manchester United", awayAbbr: "MUN", scoreH: 2, scoreA: 2, date: "Mar 21" },
+  { home: "Brighton & Hove Albion", homeAbbr: "BRI", away: "Liverpool FC", awayAbbr: "LFC", scoreH: 2, scoreA: 1, date: "Mar 21" },
+  { home: "Fulham FC", homeAbbr: "FUL", away: "Burnley FC", awayAbbr: "BUR", scoreH: 3, scoreA: 1, date: "Mar 21" },
+  { home: "Everton FC", homeAbbr: "EVE", away: "Chelsea FC", awayAbbr: "CFC", scoreH: 3, scoreA: 0, date: "Mar 21" },
+  { home: "Leeds United", homeAbbr: "LEE", away: "Brentford FC", awayAbbr: "BRE", scoreH: 0, scoreA: 0, date: "Mar 22" },
+  { home: "Newcastle United", homeAbbr: "NEW", away: "Sunderland AFC", awayAbbr: "SUN", scoreH: 1, scoreA: 2, date: "Mar 22" },
+  { home: "Aston Villa", homeAbbr: "AVL", away: "West Ham United", awayAbbr: "WHU", scoreH: 2, scoreA: 0, date: "Mar 22" },
+  { home: "Tottenham Hotspur", homeAbbr: "TOT", away: "Nottingham Forest", awayAbbr: "NFO", scoreH: 0, scoreA: 3, date: "Mar 22" },
+];
+
+const upcoming = [
+  { home: "West Ham United", homeAbbr: "WHU", away: "Wolverhampton Wanderers", awayAbbr: "WOL", date: "Apr 11", time: "03:00", probH: 53.5, probD: 24.9, probA: 21.6 },
+  { home: "Arsenal FC", homeAbbr: "ARS", away: "AFC Bournemouth", awayAbbr: "BOU", date: "Apr 11", time: "19:30", probH: 67.2, probD: 19.1, probA: 13.7 },
+  { home: "Brentford FC", homeAbbr: "BRE", away: "Everton FC", awayAbbr: "EVE", date: "Apr 12", time: "00:00", probH: 44.4, probD: 28.2, probA: 27.4 },
+  { home: "Burnley FC", homeAbbr: "BUR", away: "Brighton & Hove Albion", awayAbbr: "BRI", date: "Apr 12", time: "00:00", probH: 20.8, probD: 23.6, probA: 55.6 },
+  { home: "Liverpool FC", homeAbbr: "LFC", away: "Fulham FC", awayAbbr: "FUL", date: "Apr 12", time: "06:30", probH: 58.6, probD: 21.8, probA: 19.6 },
+  { home: "Crystal Palace", homeAbbr: "CRY", away: "Newcastle United", awayAbbr: "NEW", date: "Apr 13", time: "21:00", probH: 30.9, probD: 26.6, probA: 42.5 },
+  { home: "Nottingham Forest", homeAbbr: "NFO", away: "Aston Villa", awayAbbr: "AVL", date: "Apr 13", time: "21:00", probH: 36.3, probD: 28.4, probA: 35.3 },
+  { home: "Sunderland AFC", homeAbbr: "SUN", away: "Tottenham Hotspur", awayAbbr: "TOT", date: "Apr 13", time: "21:00", probH: 36.0, probD: 28.3, probA: 35.7 },
+  { home: "Chelsea FC", homeAbbr: "CFC", away: "Manchester City", awayAbbr: "MCI", date: "Apr 13", time: "23:30", probH: 30.8, probD: 24.8, probA: 44.4 },
+  { home: "Manchester United", homeAbbr: "MUN", away: "Leeds United", awayAbbr: "LEE", date: "Apr 14", time: "03:00", probH: 59.4, probD: 22.3, probA: 18.3 },
+];
+
+const standings = [
+  { rank:1, name:"Arsenal FC", abbr:"ARS", w:21, d:7, l:3, pts:70 },
+  { rank:2, name:"Manchester City", abbr:"MCI", w:18, d:7, l:5, pts:61 },
+  { rank:3, name:"Manchester United", abbr:"MUN", w:15, d:10, l:6, pts:55 },
+  { rank:4, name:"Aston Villa", abbr:"AVL", w:16, d:6, l:9, pts:54 },
+  { rank:5, name:"Liverpool FC", abbr:"LFC", w:14, d:7, l:10, pts:49 },
+  { rank:6, name:"Chelsea FC", abbr:"CFC", w:13, d:9, l:9, pts:48 },
+  { rank:7, name:"Brentford FC", abbr:"BRE", w:13, d:7, l:11, pts:46 },
+  { rank:8, name:"Everton FC", abbr:"EVE", w:13, d:7, l:11, pts:46 },
+  { rank:9, name:"Fulham FC", abbr:"FUL", w:13, d:5, l:13, pts:44 },
+  { rank:10, name:"Brighton & Hove Albion", abbr:"BRI", w:11, d:10, l:10, pts:43 },
+  { rank:11, name:"Sunderland AFC", abbr:"SUN", w:11, d:10, l:10, pts:43 },
+  { rank:12, name:"Newcastle United", abbr:"NEW", w:12, d:6, l:13, pts:42 },
+  { rank:13, name:"AFC Bournemouth", abbr:"BOU", w:9, d:15, l:7, pts:42 },
+  { rank:14, name:"Crystal Palace", abbr:"CRY", w:10, d:9, l:11, pts:39 },
+  { rank:15, name:"Leeds United", abbr:"LEE", w:7, d:12, l:12, pts:33 },
+  { rank:16, name:"Nottingham Forest", abbr:"NFO", w:8, d:8, l:15, pts:32 },
+  { rank:17, name:"Tottenham Hotspur", abbr:"TOT", w:7, d:9, l:15, pts:30 },
+  { rank:18, name:"West Ham United", abbr:"WHU", w:7, d:8, l:16, pts:29 },
+  { rank:19, name:"Burnley FC", abbr:"BUR", w:4, d:8, l:19, pts:20 },
+  { rank:20, name:"Wolverhampton Wanderers", abbr:"WOL", w:3, d:8, l:20, pts:17 },
+];
+
+function badge(abbr, size='') {
+  return `<div class="team-badge badge-${abbr}${size}">${abbr}</div>`;
+}
+
+function renderResults() {
+  const grid = document.getElementById('results-grid');
+  grid.innerHTML = results.map(m => {
+    let result = '';
+    if (m.scoreH > m.scoreA) result = `<div style="font-size:0.6rem;color:var(--green);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.08em;text-align:center;margin-top:4px">НҮҮР ТАЛ</div>`;
+    else if (m.scoreA > m.scoreH) result = `<div style="font-size:0.6rem;color:#FF5757;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.08em;text-align:center;margin-top:4px">ЗОЧИН ТАЛ</div>`;
+    else result = `<div style="font-size:0.6rem;color:#FFB340;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.08em;text-align:center;margin-top:4px">ТЭНЦЭЛ</div>`;
+
+    return `<div class="match-card">
+      <div class="team">
+        ${badge(m.homeAbbr)}
+        <div>
+          <div class="team-name">${m.home}</div>
+          <div class="team-short">${m.homeAbbr}</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score">${m.scoreH}<span class="score-divider">–</span>${m.scoreA}</div>
+        <div class="match-status status-final">Дууссан</div>
+        ${result}
+      </div>
+      <div class="team away">
+        ${badge(m.awayAbbr)}
+        <div>
+          <div class="team-name">${m.away}</div>
+          <div class="team-short">${m.awayAbbr}</div>
+        </div>
+      </div>
+      <div class="match-time">
+        <div class="match-date">${m.date}</div>
+        <div>2026</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderUpcoming() {
+  const grid = document.getElementById('upcoming-grid');
+  grid.innerHTML = upcoming.map(m => {
+    return `<div class="match-card upcoming">
+      <div class="team">
+        ${badge(m.homeAbbr)}
+        <div>
+          <div class="team-name">${m.home}</div>
+          <div class="team-short">${m.homeAbbr}</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score" style="font-size:1.2rem;color:var(--muted)">VS</div>
+        <div class="match-status status-upcoming">Товлосон</div>
+        <div class="prob-bar" title="Ялалтын магадлал">
+          <div class="prob-home" style="flex:${m.probH}"></div>
+          <div class="prob-draw" style="flex:${m.probD}"></div>
+          <div class="prob-away" style="flex:${m.probA}"></div>
+        </div>
+        <div class="prob-labels">
+          <span>${m.probH}%</span><span>${m.probD}%</span><span>${m.probA}%</span>
+        </div>
+      </div>
+      <div class="team away">
+        ${badge(m.awayAbbr)}
+        <div>
+          <div class="team-name">${m.away}</div>
+          <div class="team-short">${m.awayAbbr}</div>
+        </div>
+      </div>
+      <div class="match-time">
+        <div class="match-date">${m.date}</div>
+        <div>${m.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderStandings() {
+  const tbody = document.querySelector('#standings-table tbody');
+  tbody.innerHTML = standings.map(t => {
+    const played = t.w + t.d + t.l;
+    return `<tr class="rank-${t.rank}">
+      <td><span class="rank-num">${t.rank}</span></td>
+      <td>
+        <span class="team-badge-sm badge-${t.abbr}">${t.abbr}</span>
+        ${t.name}
+      </td>
+      <td>${t.w}</td>
+      <td>${t.d}</td>
+      <td>${t.l}</td>
+      <td class="pts-cell">${t.pts}</td>
+    </tr>`;
+  }).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  event.target.classList.add('active');
+}
+
+renderResults();
+renderUpcoming();
+renderStandings();
+</script>
+</body>
+</html>
